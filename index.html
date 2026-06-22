@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AuraDrive - Performance ECU Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;500;700;900&family=Outfit:wght@300;400;500;600;700&family=Space+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css?v=1.0.2">
+</head>
+<body class="theme-carbon-red">
+  <!-- Rainy day raindrop sliding canvas/container -->
+  <div class="rain-container" id="rainContainer"></div>
+
+  <!-- Ambient background glow layers -->
+  <div class="bg-glow">
+    <div class="glow-point glow-1"></div>
+    <div class="glow-point glow-2"></div>
+  </div>
+
+  <div class="app-wrapper">
+    <!-- Telemetry dashboard dashboard side panel -->
+    <aside class="telemetry-section" id="telemetrySection">
+      <div class="hud-display-wrapper">
+        <div class="hud-header">
+          <span class="hud-status-led"></span>
+          <h3>ECU MONITOR v1.0.2</h3>
+        </div>
+        <div class="hud-console" id="hudConsole">> SYSTEM CHECK: OK. AURA_DRIVE READY.</div>
+        <div class="hud-metrics">
+          <div class="metric">
+            <span class="lbl">MODE</span>
+            <span class="val" id="metricMode">V12_RACE</span>
+          </div>
+          <div class="metric">
+            <span class="lbl">TEMP</span>
+            <span class="val">92°C</span>
+          </div>
+        </div>
+      </div>
+      
+      <div class="car-img-wrapper">
+        <img src="car.jpg" alt="Matte Black Supercar" id="carImg">
+        <div class="car-vignette"></div>
+      </div>
+    </aside>
+
+    <!-- Main Calculator Panel -->
+    <main class="calculator-container" id="calcContainer">
+      <!-- Top Controls / Toolbar -->
+      <header class="calc-header">
+        <div class="brand">
+          <span class="brand-logo"></span>
+          <h1>AuraDrive</h1>
+        </div>
+        
+        <div class="toolbar-actions">
+          <!-- Sound Toggle -->
+          <button id="toggleSoundBtn" class="action-btn active" title="Toggle System Alerts" aria-label="Toggle Sound">
+            <svg class="icon sound-on-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <svg class="icon sound-off-icon hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <!-- History Panel Toggle -->
+          <button id="toggleHistoryBtn" class="action-btn" title="Toggle Log Tape" aria-label="Toggle History">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <polyline points="12 6 12 12 16 14"></polyline>
+            </svg>
+          </button>
+
+          <!-- Theme Switcher (Carbon Red / Cyber Amber / Stealth Spec) -->
+          <button id="themeToggleBtn" class="action-btn" title="Toggle Spec Themes" aria-label="Change Theme">
+            <!-- Carbon Red (Speedometer) -->
+            <svg class="icon theme-icon-carbon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+              <path d="M2 12h20"></path>
+            </svg>
+            <!-- Cyber Amber (Drift Spark) -->
+            <svg class="icon theme-icon-cyber hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            <!-- Stealth Spec (Radar/Crosshair) -->
+            <svg class="icon theme-icon-stealth hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="22" y1="12" x2="18" y2="12"></line>
+              <line x1="6" y1="12" x2="2" y2="12"></line>
+              <line x1="12" y1="6" x2="12" y2="2"></line>
+              <line x1="12" y1="22" x2="12" y2="18"></line>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Calculator Display Screen -->
+      <section class="calc-display-section">
+        <!-- Status Bar for Indicators -->
+        <div class="display-indicators">
+          <span id="indicatorAngle" class="indicator active">RAD</span>
+          <span id="indicatorMemory" class="indicator">M</span>
+        </div>
+
+        <!-- History Expression (secondary) -->
+        <div class="display-history" id="displayHistory" dir="ltr"></div>
+
+        <!-- Current Input / Result (primary) -->
+        <div class="display-current-wrapper">
+          <div class="display-current" id="displayCurrent" dir="ltr">0</div>
+        </div>
+      </section>
+
+      <!-- Mode Toggles (Standard vs Scientific) for mobile -->
+      <nav class="mode-selector">
+        <button id="modeStandardBtn" class="mode-tab active">Standard</button>
+        <button id="modeScientificBtn" class="mode-tab">Scientific</button>
+      </nav>
+
+      <!-- Keyboard Layout Panels -->
+      <section class="calc-keypad-wrapper">
+        
+        <!-- Scientific keypad panel -->
+        <div class="keypad-scientific hidden-mobile" id="keypadScientific">
+          <button class="key btn-sci-toggle" data-val="rad-deg" id="toggleAngleBtn" title="Toggle Radian/Degree">DEG</button>
+          <button class="key btn-sci" data-val="sin" title="Sine">sin</button>
+          <button class="key btn-sci" data-val="cos" title="Cosine">cos</button>
+          <button class="key btn-sci" data-val="tan" title="Tangent">tan</button>
+          <button class="key btn-sci" data-val="pow" title="Power (x^y)">x<sup>y</sup></button>
+          
+          <button class="key btn-sci-memory" data-val="mc" title="Memory Clear">MC</button>
+          <button class="key btn-sci" data-val="log" title="Logarithm base 10">log</button>
+          <button class="key btn-sci" data-val="ln" title="Natural Logarithm">ln</button>
+          <button class="key btn-sci" data-val="sqrt" title="Square Root">&radic;</button>
+          <button class="key btn-sci" data-val="sqr" title="Square (x^2)">x&sup2;</button>
+          
+          <button class="key btn-sci-memory" data-val="mr" title="Memory Recall">MR</button>
+          <button class="key btn-sci" data-val="pi" title="Pi Math Constant">&pi;</button>
+          <button class="key btn-sci" data-val="e" title="Euler's Constant">e</button>
+          <button class="key btn-sci" data-val="factorial" title="Factorial (n!)">n!</button>
+          <button class="key btn-sci" data-val="mod" title="Modulo (remainder)">mod</button>
+
+          <button class="key btn-sci-memory" data-val="m-plus" title="Memory Add">M+</button>
+          <button class="key btn-sci-memory" data-val="m-minus" title="Memory Subtract">M-</button>
+          <button class="key btn-sci" data-val="exp" title="Scientific Notation">EXP</button>
+          <button class="key btn-sci" data-val="(" title="Left Parenthesis">(</button>
+          <button class="key btn-sci" data-val=")" title="Right Parenthesis">)</button>
+        </div>
+
+        <!-- Standard keypad panel -->
+        <div class="keypad-standard" id="keypadStandard">
+          <button class="key btn-utility" data-val="clear" id="keyClear" title="Clear (Esc)">AC</button>
+          <button class="key btn-utility" data-val="backspace" title="Backspace (Backspace)">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 4H8l-7 8 7 8h13a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2z"></path>
+              <line x1="18" y1="9" x2="12" y2="15"></line>
+              <line x1="12" y1="9" x2="18" y2="15"></line>
+            </svg>
+          </button>
+          <button class="key btn-utility" data-val="percent" title="Percentage (%)">%</button>
+          <button class="key btn-operator" data-val="divide" title="Divide (/)">&divide;</button>
+
+          <button class="key btn-num" data-val="7">7</button>
+          <button class="key btn-num" data-val="8">8</button>
+          <button class="key btn-num" data-val="9">9</button>
+          <button class="key btn-operator" data-val="multiply" title="Multiply (*)">&times;</button>
+
+          <button class="key btn-num" data-val="4">4</button>
+          <button class="key btn-num" data-val="5">5</button>
+          <button class="key btn-num" data-val="6">6</button>
+          <button class="key btn-operator" data-val="subtract" title="Subtract (-)">&minus;</button>
+
+          <button class="key btn-num" data-val="1">1</button>
+          <button class="key btn-num" data-val="2">2</button>
+          <button class="key btn-num" data-val="3">3</button>
+          <button class="key btn-operator" data-val="add" title="Add (+)">+</button>
+
+          <button class="key btn-num btn-zero" data-val="0">0</button>
+          <button class="key btn-num" data-val=".">.</button>
+          <button class="key btn-equals" data-val="equals" title="Calculate (Enter)">=</button>
+        </div>
+
+      </section>
+
+      <!-- Slide-out Log History drawer -->
+      <aside class="calc-history-drawer" id="historyDrawer">
+        <div class="drawer-header">
+          <h2>SYSTEM LOGS</h2>
+          <button id="clearHistoryBtn" class="clear-btn" title="Purge ECU logs">PURGE</button>
+        </div>
+        <div class="drawer-content" id="historyList">
+          <div class="empty-history-msg">NO RECENT LOGS REGISTERED</div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+
+  <footer class="app-footer">
+    <p>Press <kbd>Esc</kbd> for clear, <kbd>Enter</kbd> for equals, operators <kbd>+</kbd> <kbd>-</kbd> <kbd>*</kbd> <kbd>/</kbd></p>
+  </footer>
+
+  <script src="calculator.js?v=1.0.2"></script>
+</body>
+</html>
